@@ -10,6 +10,5 @@ wheels/
 .venv
 *.png
 *.jpg
-!lookup_table/**/*.png
-!levels/**/*.png
-!level_overview/*
+!web/**/*.png
+!web/**/*.html

@@ -12,7 +12,7 @@ import shutil
 # -------------------------------------------------
 # Folder that contains the PNG files
 IMAGE_DIR = Path("/home/anna/Desktop/muosScreenshots/")
-LOOKUP_TABLE_DIR = Path("lookup_table")
+LOOKUP_TABLE_DIR = Path("web/lookup_table")
 
 blacks_lookup = {}
 for file in LOOKUP_TABLE_DIR.iterdir():
@@ -106,7 +106,7 @@ def main():
             detected = ocr_image(img_path)
             print(f'Detected text: "{detected}"')
             if detected.startswith("B"):
-                shutil.copyfile(img_path, "level_overview/"+detected+".png")
+                shutil.copyfile(img_path, "web/level_overview/"+detected+".png")
                 Path("levels/"+detected).mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(img_path, "levels/"+detected+"/"+Path(img_path).name)
                 shutil.copyfile(img_path, "out/"+detected+"_"+Path(img_path).name)
