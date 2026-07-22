@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Flexible Image Grid – popup preview</title>
+    <style>
+        /* ---- modal styles ---- */
+        #preview-modal {
+            display: none;
+            /* hidden until needed */
+            position: fixed;
+            inset: 0;
+            /* cover whole viewport */
+            background: rgba(0, 0, 0, 0.6);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        #preview-modal .content {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 90vw;
+            max-height: 90vh;
+            overflow: auto;
+            text-align: center;
+        }
+
+        #preview-modal img {
+
+            object-fit: cover;
+            margin: 5px;
+            border: 2px solid #333;
+        }
+
+        #preview-modal .close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+            background: #f0f0f0;
+            font-size: 30px;
+        }
+
+        /* The container that will hold all images */
+        #grid {
+            display: flex;
+            flex-wrap: wrap;
+            /* wrap to new rows when needed */
+            gap: 10px;
+            /* spacing between images */
+            justify-content: center;
+        }
+
+        /* Each image is forced to the required size */
+        .grid-item img {
+            border: solid 5px rgba(0, 0, 0, 0);
+            width: calc(640px * 0.3);
+            height: calc(480px * 0.3);
+            object-fit: cover;
+            /* keep aspect‑ratio, crop if necessary */
+            display: block;
+            background: #ddd;
+            /* placeholder while loading */
+        }
+
+        .grid-item:nth-of-type(30) img {
+            filter: sepia(0.7) hue-rotate(20deg) saturate(2) brightness(0.9);
+        }
+
+        /* trees */
+        .grid-item:nth-of-type(28n) img,
+        .grid-item:nth-of-type(28n+1) img {
+            filter: sepia(0.7) hue-rotate(90deg) saturate(2) brightness(0.9);
+        }
+
+
+
+
+        /* 6x6 rooms */
+        .grid-item:nth-of-type(89) img,
+        .grid-item:nth-of-type(23) img,
+        .grid-item:nth-of-type(53) img,
+        .grid-item:nth-of-type(179) img,
+        .grid-item:nth-of-type(137) img {
+            filter: sepia(0.7) hue-rotate(180deg) saturate(4) brightness(0.99);
+
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="grid"></div>
+
+    <!-- modal container -->
+    <div id="preview-modal">
+        <span class="close">&times;</span>
+        <div class="content" id="modal-content"></div>
+    </div>
+
+    <script>
+        const IMAGE_COUNT = 300;
+        const grid = document.getElementById('grid');
+        const pad3 = n => String(n).padStart(3, '0');
+
+        // ---------- create the thumbnail grid ----------
+        for (let i = 1; i <= IMAGE_COUNT; i++) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'grid-item';
+
+            const img = document.createElement('img');
+            img.src = `../levels/B${pad3(i)}/0.png`;
+            img.alt = `B${pad3(i)}`;
+            // store the folder name (same as the image file without extension)
+            img.dataset.folder = `B${pad3(i)}`;
+
+            wrapper.appendChild(img);
+            grid.appendChild(wrapper);
+        }
+
+        // ---------- modal handling ----------
+        const modal = document.getElementById('preview-modal');
+        const modalContent = document.getElementById('modal-content');
+        const closeBtn = modal.querySelector('.close');
+
+        // close when clicking the × or the backdrop
+        closeBtn.onclick = () => modal.style.display = 'none';
+        modal.onclick = e => { if (e.target === modal) modal.style.display = 'none'; };
+
+        // open modal and fill with the 10 preview images
+        grid.addEventListener('click', e => {
+            const img = e.target.closest('img');
+            if (!img) return;                     // click outside an image
+
+            const folder = img.dataset.folder;    // e.g. "B001"
+            // clear previous previews
+            modalContent.innerHTML = '';
+
+            // create the 10 preview images: 1.png … 10.png inside that folder
+            for (let n = 0; n <= 30; n++) {
+                const preview = document.createElement('img');
+                preview.src = `../levels/${folder}/${n}.png`; // <-- adjust if folder differs
+                preview.alt = ``;
+                preview.className = `preview`;
+                modalContent.appendChild(preview);
+            }
+
+            modal.style.display = 'flex';   // show modal (flex centres content)
+        });
+    </script>
+</body>
+
+</html>
