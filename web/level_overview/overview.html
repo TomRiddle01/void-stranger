@@ -69,10 +69,8 @@
             width: calc(640px * 0.3);
             height: calc(480px * 0.3);
             object-fit: cover;
-            /* keep aspect‑ratio, crop if necessary */
             display: block;
             background: #ddd;
-            /* placeholder while loading */
         }
 
         .grid-item:nth-of-type(30) img {
@@ -80,11 +78,16 @@
         }
 
         /* trees */
+        .grid-item:nth-of-type(254) img,
         .grid-item:nth-of-type(28n) img,
         .grid-item:nth-of-type(28n+1) img {
             filter: sepia(0.7) hue-rotate(90deg) saturate(2) brightness(0.9);
         }
 
+        .grid-item:nth-of-type(253) img,
+        .grid-item:nth-of-type(252) img {
+            filter: none
+        }
 
 
 
@@ -111,7 +114,7 @@
     </div>
 
     <script>
-        const IMAGE_COUNT = 300;
+        const IMAGE_COUNT = 254;
         const grid = document.getElementById('grid');
         const pad3 = n => String(n).padStart(3, '0');
 
@@ -123,8 +126,9 @@
             const img = document.createElement('img');
             img.src = `../levels/B${pad3(i)}/0.png`;
             img.alt = `B${pad3(i)}`;
-            // store the folder name (same as the image file without extension)
+            img.title = `B${pad3(i)}`;
             img.dataset.folder = `B${pad3(i)}`;
+            img.onerror = () => img.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>';
 
             wrapper.appendChild(img);
             grid.appendChild(wrapper);
@@ -151,9 +155,10 @@
             // create the 10 preview images: 1.png … 10.png inside that folder
             for (let n = 0; n <= 30; n++) {
                 const preview = document.createElement('img');
-                preview.src = `../levels/${folder}/${n}.png`; // <-- adjust if folder differs
+                preview.src = `../levels/${folder}/${n}.png`;
                 preview.alt = ``;
                 preview.className = `preview`;
+                preview.onerror = () => preview.remove();
                 modalContent.appendChild(preview);
             }
 
