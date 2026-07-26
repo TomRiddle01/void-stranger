@@ -63,7 +63,6 @@ def copy_manual_matches():
         for img in level_dir.iterdir():
             if img.is_file() and img.suffix.lower() == ".png":
                 shutil.copyfile(img, dest / img.name)
-                shutil.copyfile(img, WEB_LEVEL_OVERVIEW_DIR / f"{level_name}.png")
 
 
 def get_png_files(folder: Path):
