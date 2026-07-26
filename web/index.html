@@ -158,7 +158,7 @@
             wrapper.className = 'grid-item';
 
             const img = document.createElement('img');
-            img.src = `../levels/B${pad3(i)}/0.png`;
+            img.src = `levels/B${pad3(i)}/0.png`;
             img.alt = `B${pad3(i)}`;
             img.title = `B${pad3(i)}`;
             img.dataset.folder = `B${pad3(i)}`;
@@ -192,7 +192,7 @@
 
             for (let n = 0; n <= 30; n++) {
                 const preview = document.createElement('img');
-                preview.src = `../levels/${folder}/${n}.png`;
+                preview.src = `./levels/${folder}/${n}.png`;
                 preview.alt = ``;
                 preview.className = `preview`;
                 preview.onerror = () => preview.remove();
