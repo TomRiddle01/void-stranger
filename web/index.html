@@ -11,7 +11,8 @@
 
         body {
             display: flex;
-            justify-content: center;
+            flex-direction: column;
+            align-items: center;
             padding: 24px;
             margin: 0;
             min-height: 100vh;
@@ -83,13 +84,6 @@
         }
 
         /* ---- grid ---- */
-        #grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: center;
-        }
-
         .grid-item {
             transition: transform 0.2s ease, box-shadow 0.2s ease;
             border-radius: 6px;
@@ -141,12 +135,37 @@
         .grid-item:nth-of-type(138) img {
             filter: sepia(0.7) hue-rotate(180deg) saturate(4) brightness(0.99);
         }
+
+        .section {
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .section h2 {
+            font-size: 22px;
+            color: #ccc;
+            margin-bottom: 12px;
+        }
+
+        .section .grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
     </style>
 </head>
 
 <body>
 
-    <div id="grid"></div>
+    <div class="section">
+        <h2>Special screenshots</h2>
+        <div id="special-grid" class="grid"></div>
+    </div>
+    <div class="section">
+        <h2>Levels</h2>
+        <div id="levels-grid" class="grid"></div>
+    </div>
 
     <!-- modal container -->
     <div id="preview-modal">
@@ -156,10 +175,11 @@
 
     <script>
         const IMAGE_COUNT = 254;
-        const grid = document.getElementById('grid');
+        const specialGrid = document.getElementById('special-grid');
+        const levelsGrid = document.getElementById('levels-grid');
         const pad3 = n => String(n).padStart(3, '0');
 
-        function addItem(name, folder) {
+        function addItem(name, folder, target) {
             const wrapper = document.createElement('div');
             wrapper.className = 'grid-item';
 
@@ -175,18 +195,19 @@
             label.className = 'label';
             label.textContent = name;
             wrapper.appendChild(label);
-            grid.appendChild(wrapper);
+            target.appendChild(wrapper);
         }
 
         // ---------- create the thumbnail grid ----------
-        addItem('B000', 'B000');
-        for (let i = 1; i <= IMAGE_COUNT; i++) {
-            addItem(`B${pad3(i)}`, `B${pad3(i)}`);
-        }
-        addItem('B???', 'B%3F%3F%3F');
-        ['white', 'dialogue', 'picross', 'art', 'extra'].forEach(name => {
-            addItem(name, name);
+        ['dialogue', 'picross', 'art', 'extra'].forEach(name => {
+            addItem(name, name, specialGrid);
         });
+        addItem('B000', 'B000', levelsGrid);
+        for (let i = 1; i <= IMAGE_COUNT; i++) {
+            addItem(`B${pad3(i)}`, `B${pad3(i)}`, levelsGrid);
+        }
+        addItem('B???', 'B%3F%3F%3F', levelsGrid);
+        addItem('white', 'white', levelsGrid);
 
         // ---------- modal handling ----------
         const modal = document.getElementById('preview-modal');
@@ -203,7 +224,7 @@
         modalContent.onclick = e => { if (e.target === modalContent) closeModal(); };
         document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
-        grid.addEventListener('click', e => {
+        document.body.addEventListener('click', e => {
             const img = e.target.closest('img');
             if (!img) return;
 
