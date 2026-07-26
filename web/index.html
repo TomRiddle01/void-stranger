@@ -110,28 +110,35 @@
             border-radius: 6px;
         }
 
-        .grid-item:nth-of-type(30) img {
+        .grid-item .label {
+            text-align: center;
+            font-size: 14px;
+            color: #aaa;
+            margin-top: 2px;
+        }
+
+        .grid-item:nth-of-type(31) img {
             filter: sepia(0.7) hue-rotate(20deg) saturate(2) brightness(0.9);
         }
 
         /* trees */
-        .grid-item:nth-of-type(254) img,
-        .grid-item:nth-of-type(28n) img,
-        .grid-item:nth-of-type(28n+1) img {
+        .grid-item:nth-of-type(255) img,
+        .grid-item:nth-of-type(28n+1) img,
+        .grid-item:nth-of-type(28n+2) img {
             filter: sepia(0.7) hue-rotate(90deg) saturate(2) brightness(0.9);
         }
 
-        .grid-item:nth-of-type(253) img,
-        .grid-item:nth-of-type(252) img {
+        .grid-item:nth-of-type(254) img,
+        .grid-item:nth-of-type(253) img {
             filter: none
         }
 
         /* 6x6 rooms */
-        .grid-item:nth-of-type(89) img,
-        .grid-item:nth-of-type(23) img,
-        .grid-item:nth-of-type(53) img,
-        .grid-item:nth-of-type(179) img,
-        .grid-item:nth-of-type(137) img {
+        .grid-item:nth-of-type(90) img,
+        .grid-item:nth-of-type(24) img,
+        .grid-item:nth-of-type(54) img,
+        .grid-item:nth-of-type(180) img,
+        .grid-item:nth-of-type(138) img {
             filter: sepia(0.7) hue-rotate(180deg) saturate(4) brightness(0.99);
         }
     </style>
@@ -152,21 +159,34 @@
         const grid = document.getElementById('grid');
         const pad3 = n => String(n).padStart(3, '0');
 
-        // ---------- create the thumbnail grid ----------
-        for (let i = 1; i <= IMAGE_COUNT; i++) {
+        function addItem(name, folder) {
             const wrapper = document.createElement('div');
             wrapper.className = 'grid-item';
 
             const img = document.createElement('img');
-            img.src = `levels/B${pad3(i)}/0.png`;
-            img.alt = `B${pad3(i)}`;
-            img.title = `B${pad3(i)}`;
-            img.dataset.folder = `B${pad3(i)}`;
+            img.src = `levels/${folder}/0.png`;
+            img.alt = name;
+            img.title = name;
+            img.dataset.folder = folder;
             img.onerror = () => img.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>';
 
             wrapper.appendChild(img);
+            const label = document.createElement('div');
+            label.className = 'label';
+            label.textContent = name;
+            wrapper.appendChild(label);
             grid.appendChild(wrapper);
         }
+
+        // ---------- create the thumbnail grid ----------
+        addItem('B000', 'B000');
+        for (let i = 1; i <= IMAGE_COUNT; i++) {
+            addItem(`B${pad3(i)}`, `B${pad3(i)}`);
+        }
+        addItem('B???', 'B%3F%3F%3F');
+        ['white', 'dialogue', 'picross', 'art', 'extra'].forEach(name => {
+            addItem(name, name);
+        });
 
         // ---------- modal handling ----------
         const modal = document.getElementById('preview-modal');
@@ -190,17 +210,24 @@
             const folder = img.dataset.folder;
             modalContent.innerHTML = '';
 
-            for (let n = 0; n <= 30; n++) {
-                const preview = document.createElement('img');
-                preview.src = `./levels/${folder}/${n}.png`;
-                preview.alt = ``;
-                preview.className = `preview`;
-                preview.onerror = () => preview.remove();
-                modalContent.appendChild(preview);
-            }
-
             modal.style.display = 'flex';
             requestAnimationFrame(() => modal.classList.add('open'));
+
+            function loadChunk(start) {
+                let found = 0;
+                let done = 0;
+                const chunkSize = 10;
+                for (let n = start; n < start + chunkSize; n++) {
+                    const preview = document.createElement('img');
+                    preview.src = `./levels/${folder}/${n}.png`;
+                    preview.alt = ``;
+                    preview.className = `preview`;
+                    preview.onload = () => { found++; done++; if (done === chunkSize && found > 0) loadChunk(start + chunkSize); };
+                    preview.onerror = () => { preview.remove(); done++; if (done === chunkSize && found > 0) loadChunk(start + chunkSize); };
+                    modalContent.appendChild(preview);
+                }
+            }
+            loadChunk(0);
         });
     </script>
 </body>

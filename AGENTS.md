@@ -20,8 +20,8 @@ Requires system packages: `tesseract-ocr`, `inotify-tools`, `libnotify-bin`.
 
 - `ocr.py` — main pipeline: crop → black-pixel count → lookup_table → file copy
 - `lookup_table/` — maps pixel counts to characters (B, 0-9, #, ?)
-- `manual_matches/` — B000-B255 subfolders; drop PNGs here to force-include levels
-- `web/level_overview/overview.html` — static gallery (vanilla HTML/JS)
+- `manual_matches/` — B000-B255 subfolders + `extra`, `white`, `dialogue`, `picross`, `art`; drop PNGs here to force-include levels
+- `web/index.html` — static gallery (vanilla HTML/JS)
 - `.github/workflows/static.yml` — deploys `web/` to GitHub Pages on push to `master`
 
 ## Conventions

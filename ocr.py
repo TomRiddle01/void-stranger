@@ -16,6 +16,11 @@ LOOKUP_TABLE_DIR = Path("lookup_table")
 MANUAL_MATCHES_DIR = Path("manual_matches")
 WEB_LEVELS_DIR = Path("web/levels")
 WEB_LEVEL_OVERVIEW_DIR = Path("web/level_overview")
+WEB_UNMATCHED_DIR = Path("unmatched")
+WEB_DIALOGUE_DIR = Path("web/levels/dialogue")
+
+DIALOGUE_BOX = (15, 323, 20, 329)
+DIALOGUE_COLOR = (128, 128, 128)
 
 blacks_lookup = {}
 for file in LOOKUP_TABLE_DIR.iterdir():
@@ -36,6 +41,18 @@ def file_hash(path: Path) -> str:
         for chunk in iter(lambda: f.read(8192), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def is_dialogue(image_path: Path) -> bool:
+    with Image.open(image_path) as img:
+        img = img.convert("RGB")
+        crop = img.crop(DIALOGUE_BOX)
+        arr = np.array(crop)
+        target = np.array(DIALOGUE_COLOR)
+        print(" check is dialoge")
+        print(arr)
+        print(bool(np.all(arr == target)))
+        return bool(np.all(arr == target))
 
 
 def build_manual_hash_set() -> set[str]:
@@ -109,7 +126,12 @@ def main():
             for f in level_dir.iterdir():
                 if f.is_file() and f.suffix.lower() == ".png":
                     f.unlink()
+    if WEB_UNMATCHED_DIR.is_dir():
+        for f in WEB_UNMATCHED_DIR.iterdir():
+            if f.is_file():
+                f.unlink()
     WEB_LEVEL_OVERVIEW_DIR.mkdir(parents=True, exist_ok=True)
+    WEB_UNMATCHED_DIR.mkdir(parents=True, exist_ok=True)
 
     manual_hashes = build_manual_hash_set()
     print(f"Manual matches: {len(manual_hashes)} unique hashes")
@@ -118,25 +140,30 @@ def main():
     png_files = get_png_files(IMAGE_DIR)
     if not png_files:
         print("No PNG files found.")
-        return
-
-    for img_path in png_files:
-        print(f"\nProcessing: {img_path.name}")
-        try:
-            if file_hash(img_path) in manual_hashes:
-                print("Skipped (exists in manual_matches)")
-                continue
-            detected = ocr_image(img_path)
-            print(f'Detected text: "{detected}"')
-            if detected.startswith("B"):
-                level_dir = WEB_LEVELS_DIR / detected
-                level_dir.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(img_path, level_dir / img_path.name)
-                shutil.copyfile(img_path, f"out/{detected}_{img_path.name}")
-                if "muOS" in str(img_path):
-                    print(str(img_path).replace("muOS", detected))
-        except Exception as e:
-            print(f"Error processing {img_path.name}: {e}")
+    else:
+        for img_path in png_files:
+            print(f"\nProcessing: {img_path.name}")
+            try:
+                if file_hash(img_path) in manual_hashes:
+                    print("Skipped (exists in manual_matches)")
+                    continue
+                detected = ocr_image(img_path)
+                print(f'Detected text: "{detected}"')
+                if detected.startswith("B"):
+                    level_dir = WEB_LEVELS_DIR / detected
+                    level_dir.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(img_path, level_dir / img_path.name)
+                    shutil.copyfile(img_path, f"out/{detected}_{img_path.name}")
+                    if "muOS" in str(img_path):
+                        print(str(img_path).replace("muOS", detected))
+                else:
+                    if is_dialogue(img_path):
+                        WEB_DIALOGUE_DIR.mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(img_path, WEB_DIALOGUE_DIR / img_path.name)
+                    else:
+                        shutil.copyfile(img_path, WEB_UNMATCHED_DIR / img_path.name)
+            except Exception as e:
+                print(f"Error processing {img_path.name}: {e}")
 
     for level in WEB_LEVELS_DIR.iterdir():
         screenshots = sorted(
