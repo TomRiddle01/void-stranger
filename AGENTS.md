@@ -7,7 +7,7 @@ Screenshot catalog for the game "Void Stranger" on muOS handheld devices. OCR ex
 ## Run
 
 ```bash
-# Process screenshots (reads from ~/Pictures/muosScreenshots/)
+# Process screenshots (reads from ~/Desktop/muosScreenshots/)
 uv run ocr.py
 
 # Watch for new screenshots and auto-process
@@ -20,6 +20,7 @@ Requires system packages: `tesseract-ocr`, `inotify-tools`, `libnotify-bin`.
 
 - `ocr.py` — main pipeline: crop → black-pixel count → lookup_table → file copy
 - `lookup_table/` — maps pixel counts to characters (B, 0-9, #, ?)
+- `manual_matches/` — B000-B255 subfolders; drop PNGs here to force-include levels
 - `web/level_overview/overview.html` — static gallery (vanilla HTML/JS)
 - `.github/workflows/static.yml` — deploys `web/` to GitHub Pages on push to `master`
 
@@ -28,3 +29,5 @@ Requires system packages: `tesseract-ocr`, `inotify-tools`, `libnotify-bin`.
 - Python managed with **uv** (not pip). Lockfile: `uv.lock`. Python 3.11.
 - No tests, no linting, no CI build steps.
 - `web/` is the deploy artifact — edits here go live on push to `master`.
+- On each run, `web/levels/` is wiped and rebuilt.
+- Manual matches take priority: OCR skips any screenshot whose SHA-256 exists in `manual_matches/`.
